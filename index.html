@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d5a45">
+<meta name="description" content="حاسبة التكلفة الواقعة: توزيع الشحن والجمارك والتأمين على أصناف فاتورة الشراء، وحساب تكلفة الوحدة والمتوسط المرجح، ومقارنتها بتكلفة الوحدة في أودو.">
+<title>حاسبة التكلفة الواقعة</title>
+<!-- تثبيت على الشاشة الرئيسية وعمل بلا إنترنت -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="حاسبة التكلفة الواقعة">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="التكلفة الواقعة">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+@media (display-mode: standalone){
+  header.top{padding-top:calc(20px + env(safe-area-inset-top,0px))}
+  .sticky .inner{padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}
+  main.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+<style>:root{
+  --bg:#f1f3ef; --card:#ffffff; --ink:#15211c; --muted:#5e6c65; --line:#e3e7e0;
+  --brand:#0d5a45; --brand2:#12795c; --soft:#eef5f1; --softline:#d6e6dd;
+  --ok:#17734a; --okbg:#e7f4ec; --warn:#946007; --warnbg:#fdf3e2;
+  --bad:#ab2a20; --badbg:#fceceb; --accent:#b9791a;
+  --radius:14px; --shadow:0 1px 2px rgba(20,40,32,.05),0 8px 22px rgba(20,40,32,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.65 "Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.35}
+p{margin:0}
+a{color:var(--brand2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 110px}
+
+/* ---------- header ---------- */
+header.top{background:linear-gradient(135deg,#0b5240 0%,#12795c 100%);color:#fff;padding:20px 0 22px}
+header.top .wrap{padding-bottom:0}
+.brandline{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.brandline .grow{flex:1 1 320px;min-width:0}
+header.top h1{font-size:22px;letter-spacing:0}
+header.top .sub{opacity:.9;font-size:13.5px;margin-top:4px}
+.chip{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;padding:2px 10px;font-size:12px;margin-inline-start:8px;vertical-align:middle}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* ---------- buttons ---------- */
+button{font-family:inherit;font-size:14px;cursor:pointer}
+.btn{background:#fff;color:var(--brand);border:1px solid rgba(255,255,255,.5);border-radius:10px;
+  padding:8px 13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{background:#f2f8f5}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.btn.solid{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.solid:hover{background:var(--brand2)}
+.btn.light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.light:hover{border-color:var(--softline);background:#f8faf8}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.danger{color:var(--bad)}
+.btn:active{transform:translateY(1px)}
+
+/* ---------- sections ---------- */
+.sec{margin-top:22px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sec-head .num{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;
+  font-size:13px;font-weight:700;display:grid;place-items:center}
+.sec-head h2{font-size:16.5px}
+.sec-head .hint{color:var(--muted);font-size:12.5px;margin-inline-start:auto;text-align:left}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card + .card{margin-top:10px}
+.pad{padding:14px}
+.rows{display:grid;gap:10px}
+
+/* ---------- fields ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field > .lbl{font-size:12.5px;color:var(--muted);font-weight:600}
+input,select,textarea{font-family:inherit;font-size:14.5px;color:var(--ink);background:#fbfcfa;
+  border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand2);background:#fff;
+  box-shadow:0 0 0 3px rgba(18,121,92,.13)}
+input.num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+input.bad{border-color:#e0b3ae;background:#fffafa}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#7d8a83 50%),linear-gradient(135deg,#7d8a83 50%,transparent 50%);
+  background-position:calc(0% + 14px) calc(50% + 1px),calc(0% + 19px) calc(50% + 1px);
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:30px}
+.card-head{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid var(--line);
+  background:linear-gradient(#fbfcfa,#f7f9f6);border-radius:var(--radius) var(--radius) 0 0}
+.card-head .badge{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:var(--soft);
+  color:var(--brand);border:1px solid var(--softline);font-size:12px;font-weight:700;display:grid;place-items:center}
+.card-head .badge.cost{background:#fdf3e2;border-color:#f0dcb8;color:#8a5a08}
+.card-head input{border-color:transparent;background:transparent;font-weight:600;padding:4px 6px}
+.card-head input:hover{border-color:var(--line);background:#fff}
+.card-head .del{margin-inline-start:auto;flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;color:var(--muted);font-size:17px;line-height:1;display:grid;place-items:center;padding:0}
+.card-head .del:hover{color:var(--bad);border-color:#e6c3bf;background:#fffafa}
+.foot{display:flex;gap:14px;flex-wrap:wrap;padding:9px 13px;border-top:1px dashed var(--line);
+  font-size:12.5px;color:var(--muted);background:#fcfdfb;border-radius:0 0 var(--radius) var(--radius)}
+.foot b{color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+.method-hint{padding:0 13px 11px;font-size:12.5px;color:var(--muted)}
+.method-hint .alloc{color:var(--brand);font-weight:600}
+
+/* ---------- tables ---------- */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tbl th,table.tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl thead th{background:#f6f8f5;font-size:12.5px;color:var(--muted);font-weight:700;position:sticky;top:0}
+table.tbl td.n{font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+table.tbl tbody tr:hover{background:#fbfcfa}
+table.tbl tfoot td{background:#f6f8f5;font-weight:700;border-top:2px solid var(--softline);border-bottom:none}
+table.tbl .name{font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+table.tbl .strong{font-weight:700;color:var(--brand)}
+.matrix td.hit{background:var(--okbg);color:var(--ok);font-weight:700}
+
+/* ---------- pills / notes ---------- */
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.mute{background:#eef0ed;color:var(--muted)}
+.diag{display:grid;gap:8px}
+.diag .item{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;
+  padding:9px 11px;font-size:13.5px;background:#fff}
+.diag .item.error{border-color:#eec9c5;background:var(--badbg)}
+.diag .item.warn{border-color:#f0dcb8;background:var(--warnbg)}
+.diag .item.note{background:#f7f9f6}
+.diag .ico{flex:0 0 auto;font-weight:700;line-height:1.4}
+.diag .item.error .ico{color:var(--bad)} .diag .item.warn .ico{color:var(--warn)} .diag .item.note .ico{color:var(--muted)}
+.empty{color:var(--muted);font-size:13.5px;padding:14px;text-align:center}
+
+/* ---------- reconciliation ---------- */
+.recon{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:13px}
+.recon .box{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#fcfdfb}
+.recon .box .k{font-size:12px;color:var(--muted)}
+.recon .box .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.recon .box.ok{border-color:#cbe6d7;background:var(--okbg)} .recon .box.ok .v{color:var(--ok)}
+.recon .box.bad{border-color:#eec9c5;background:var(--badbg)} .recon .box.bad .v{color:var(--bad)}
+
+/* ---------- details ---------- */
+details{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+details > summary{cursor:pointer;padding:13px 15px;font-weight:700;font-size:14.5px;list-style:none;
+  display:flex;align-items:center;gap:8px;border-radius:var(--radius)}
+details > summary::-webkit-details-marker{display:none}
+details > summary::after{content:"▾";margin-inline-start:auto;color:var(--muted);transition:.2s}
+details[open] > summary::after{transform:rotate(180deg)}
+details > summary:hover{background:#fafbf9}
+details[open] > summary{border-bottom:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0}
+details .body{padding:14px}
+.prose{font-size:13.8px;color:#33403a;display:grid;gap:9px}
+.prose b{color:var(--ink)}
+.prose ul{margin:0;padding-inline-start:20px;display:grid;gap:5px}
+.prose code{background:#f2f4f0;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12.5px;
+  direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* ---------- sticky bar ---------- */
+.sticky{position:fixed;inset-inline:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(20,40,32,.07);z-index:20}
+.sticky .inner{max-width:1180px;margin:0 auto;padding:9px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sticky .cell{font-size:12px;color:var(--muted);line-height:1.35}
+.sticky .cell b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.sticky .spacer{flex:1}
+.sticky .jump{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font-size:13px;color:var(--brand);font-weight:600}
+
+/* ---------- misc ---------- */
+.toast{position:fixed;inset-inline:0;bottom:74px;display:flex;justify-content:center;pointer-events:none;z-index:30}
+.toast .msg{background:#15211c;color:#fff;padding:9px 15px;border-radius:999px;font-size:13px;
+  opacity:0;transform:translateY(8px);transition:.22s}
+.toast.show .msg{opacity:1;transform:none}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 13px 12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--accent)} .dot.bad{background:var(--bad)}
+footer.foot-note{color:var(--muted);font-size:12px;text-align:center;padding:26px 0 10px}
+
+/* ---------- pills for cost movement ---------- */
+.pill.up{background:#fdf3e2;color:#8a5a08}
+.pill.down{background:var(--okbg);color:var(--ok)}
+.pill.big{font-size:13.5px;padding:3px 11px}
+
+.thsub{display:block;font-weight:400;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.3;white-space:normal}
+.icard-summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--softline);border-bottom:1px solid var(--line)}
+.icard-summary > div{background:var(--soft);padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.icard-summary span{font-size:11.5px;color:#3c5a4c}
+.icard-summary b{font-size:16px;color:var(--brand);font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+
+/* ---------- mobile cards / print-only ---------- */
+.only-mobile{display:none}
+.print-only{display:none}
+.icard{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.icard + .icard{margin-top:9px}
+.icard-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(#fbfcfa,#f6f9f5);
+  border-bottom:1px solid var(--line)}
+.icard-head b{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icard-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.icard-grid > div{background:#fff;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.icard-grid > div > span{font-size:11.5px;color:var(--muted)}
+.icard-grid > div > b{font-size:14px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right;font-weight:600}
+.icard-grid > div > b.hl{color:var(--brand);font-size:15px}
+.icard-grid input{padding:5px 8px;font-size:14px}
+.icard-foot{padding:8px 12px;font-size:12px;color:var(--muted);border-top:1px dashed var(--line);background:#fcfdfb}
+.icard-foot b{direction:ltr;display:inline-block;color:var(--ink)}
+
+@media screen and (max-width:720px){
+  header.top h1{font-size:19px}
+  .wrap{padding-bottom:150px}
+  table.tbl{font-size:12.5px}
+  table.tbl th,table.tbl td{padding:7px 8px}
+  .sec-head .hint{display:none}
+  .sticky .inner{gap:10px;padding:8px 12px}
+  .sticky .cell b{font-size:13.5px}
+  .only-desktop{display:none !important}
+  .only-mobile{display:block}
+  .icard-grid > div{padding:7px 10px}
+}
+
+@media print{
+  @page{size:A4;margin:12mm 10mm}
+  body{background:#fff;font-size:11.5px;color:#000}
+  .no-print,.sticky,.toast{display:none !important}
+  #demo-banner{display:none !important}
+  .only-mobile{display:none !important}
+  .only-desktop{display:block !important}
+  .wrap{max-width:none;padding:0}
+  header.top{display:block !important;background:#fff !important;color:#0d5a45;border-bottom:2px solid #0d5a45;
+    padding:0 0 6px;margin-bottom:10px}
+  header.top h1{font-size:17px;color:#0d5a45}
+  header.top .sub{color:#333;font-size:11px}
+  header.top .chip,header.top .toolbar{display:none !important}
+  .print-only{display:block !important;margin:0 0 10px;padding:8px 10px;border:1px solid #bbb;border-radius:6px;background:#f7f7f7}
+  .pm-title{font-weight:700;font-size:13px;color:#0d5a45}
+  .pm-line{font-size:11px;color:#222;margin-top:2px}
+  .sec{break-inside:auto;margin-top:12px}
+  .sec-head{margin-bottom:5px}
+  .sec-head h2{font-size:13px}
+  .sec-head .num{background:#0d5a45 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sec-head .hint{display:none}
+  .card,details{box-shadow:none;border:1px solid #bbb;border-radius:6px;break-inside:avoid}
+  #compare .card{break-inside:auto}
+  .card-head{padding:5px 8px;background:#f4f4f4}
+  .pad{padding:8px}
+  .foot{padding:4px 8px;font-size:10px}
+  .method-hint{padding:0 8px 6px;font-size:10px}
+  .grid{gap:6px}
+  input,select,textarea{font-size:11px;padding:2px 4px;border:none;border-bottom:1px solid #ccc;background:transparent;border-radius:0}
+  .field > .lbl{font-size:9.5px;color:#444}
+  #items .grid{grid-template-columns:repeat(6,1fr);gap:4px}
+  #costs .grid{grid-template-columns:2fr 3fr;gap:8px}
+  #meta .grid{grid-template-columns:repeat(5,1fr);gap:4px}
+  .card-head .del{display:none}
+  #items-sec details{display:none}
+  button{display:none !important}
+  table.tbl{font-size:9px;table-layout:fixed;width:100%}
+  table.tbl th,table.tbl td{padding:2px 3px;border-bottom:1px solid #ddd;white-space:normal;line-height:1.3}
+  .thsub{font-size:7.5px;margin-top:1px}
+  table.tbl th:first-child,table.tbl td:first-child{width:15%}
+  .scroll{overflow:visible !important}
+  .col-change{display:none !important}
+  table.tbl thead th{background:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#222}
+  table.tbl tfoot td{background:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pill{border:1px solid #999;background:#fff !important;color:#000 !important;font-size:9px;padding:0 5px}
+  .recon{padding:8px;gap:6px}
+  .recon .box{padding:5px 7px;background:#fff}
+  .recon .box .v{font-size:13px}
+  .recon .box .k{font-size:9.5px}
+  .diag .item{padding:5px 7px;font-size:10.5px;background:#fff !important}
+  details > summary{padding:6px 9px;font-size:12px;background:#f4f4f4;border-radius:6px}
+  details[open] > summary{border-radius:6px 6px 0 0}
+  details > summary::after{display:none}
+  .prose{font-size:10.5px;gap:5px}
+  .legend{font-size:10px;padding:0 8px 6px}
+  footer.foot-note{padding:10px 0 0;font-size:9px}
+  tr,thead{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="top no-print">
+  <div class="wrap">
+    <div class="brandline">
+      <div class="grow">
+        <h1>حاسبة التكلفة الواقعة<span class="chip">تعمل بلا إنترنت</span></h1>
+        <div class="sub">أدخل الفاتورة وتكاليفها، احسب نصيب كل صنف وتكلفة وحدته والمتوسط المرجح، ثم قارنها برقم أودو.</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" data-action="new">فاتورة جديدة</button>
+      <button class="btn ghost" data-action="sample">تحميل المثال</button>
+      <button class="btn ghost" data-action="csv">تصدير CSV</button>
+      <button class="btn ghost" data-action="json">تصدير JSON</button>
+      <button class="btn ghost" data-action="print">طباعة / PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div id="print-meta" class="print-only"></div>
+
+  <div id="demo-banner" class="card pad" style="display:none;margin-top:16px;border-color:#efdcb6;background:#fdf8ee;font-size:13.5px">
+    هذه بيانات <b>مثال توضيحي</b> لتجربة الحساب. اضغط <b>فاتورة جديدة</b> لتبدأ بفاتورتك، أو عدّل الأرقام هنا مباشرة.
+  </div>
+
+  <!-- 1 -->
+  <section class="sec" id="meta">
+    <div class="sec-head"><span class="num">1</span><h2>بيانات الفاتورة</h2><span class="hint">تظهر في ورقة العمل عند التصدير</span></div>
+    <div class="card pad">
+      <div class="grid">
+        <label class="field"><span class="lbl">رقم الفاتورة</span>
+          <input id="f-invoice" data-field="invoice" autocomplete="off" placeholder="PINV/2026/0000"></label>
+        <label class="field"><span class="lbl">المورد</span>
+          <input id="f-supplier" data-field="supplier" autocomplete="off" placeholder="اسم المورد"></label>
+        <label class="field"><span class="lbl">تاريخ الفاتورة</span>
+          <input id="f-date" data-field="date" type="date"></label>
+        <label class="field"><span class="lbl">العملة</span>
+          <input id="f-currency" data-field="currency" autocomplete="off" placeholder="د.ل"></label>
+        <label class="field"><span class="lbl">سماحية المطابقة (للوحدة)</span>
+          <input id="f-tolerance" class="num" inputmode="decimal" data-field="tolerance" placeholder="0.01"></label>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <label class="field" style="grid-column:1/-1"><span class="lbl">ملاحظة (اختياري)</span>
+          <input id="f-note" data-field="note" autocomplete="off" placeholder="مرجع الاستلام، رقم البيان الجمركي، أو أي شيء تحتاج تذكّره"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec" id="items-sec">
+    <div class="sec-head"><span class="num">2</span><h2>أصناف الفاتورة</h2><span class="hint">الكمية × سعر الوحدة = قيمة السطر</span></div>
+    <div class="rows" id="items"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn light sm" data-action="add-item">+ إضافة صنف</button>
+    </div>
+    <div style="margin-top:10px">
+      <details>
+        <summary>لصق أصناف من Excel</summary>
+        <div class="body">
+          <div class="prose" style="margin-bottom:10px">
+            <p>انسخ من Excel الأعمدة بالترتيب التالي ثم الصقها هنا، سطراً لكل صنف:</p>
+            <p><code>الصنف · الكمية · سعر الوحدة · وزن الوحدة · حجم الوحدة · الكمية السابقة · متوسط التكلفة السابق</code></p>
+            <p>الأعمدة الثلاثة الأخيرة اختيارية. سطر العناوين يُتجاهل تلقائياً.</p>
+          </div>
+          <textarea id="paste-items" rows="6" spellcheck="false" placeholder="صنف A&#9;100&#9;10&#9;2&#9;0.01"></textarea>
+          <div style="display:flex;gap:12px;margin-top:9px;flex-wrap:wrap;align-items:center">
+            <button class="btn solid sm" data-action="paste-items">إضافة الأصناف</button>
+            <label style="font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px">
+              <input type="checkbox" id="paste-replace" style="width:16px;height:16px;padding:0"> استبدال الأصناف الحالية
+            </label>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec" id="costs-sec">
+    <div class="sec-head"><span class="num">3</span><h2>التكاليف الإضافية</h2><span class="hint">لكل تكلفة طريقتها في التوزيع</span></div>
+    <div class="rows" id="costs"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn light sm" data-action="add-cost">+ تكلفة فارغة</button>
+      <button class="btn light sm" data-action="preset" data-label="شحن" data-method="by_weight">+ شحن (بالوزن)</button>
+      <button class="btn light sm" data-action="preset" data-label="رسوم جمركية" data-method="by_current_cost">+ جمارك (بالقيمة)</button>
+      <button class="btn light sm" data-action="preset" data-label="تأمين" data-method="by_current_cost">+ تأمين (بالقيمة)</button>
+      <button class="btn light sm" data-action="preset" data-label="تكلفة أخرى" data-method="equal">+ أخرى (بالتساوي)</button>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec" id="results">
+    <div class="sec-head"><span class="num">4</span><h2>النتيجة: تكلفة الوحدة والمتوسط المرجح</h2><span class="hint">تكلفة الوحدة لهذه الفاتورة، ثم المتوسط بعد إضافة الرصيد السابق</span></div>
+    <div class="diag" id="diagnostics" style="margin-bottom:10px"></div>
+    <div class="card only-desktop">
+      <div class="scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>الصنف</th><th>الكمية</th><th>قيمة السطر</th><th>التكاليف الموزعة</th><th>إجمالي تكلفة الصنف</th>
+              <th>تكلفة الوحدة<div class="thsub">هذه الفاتورة وحدها، قبل الرصيد السابق</div></th>
+              <th>الكمية السابقة</th><th>متوسط التكلفة السابق</th>
+              <th>الكمية بعد الإضافة</th>
+              <th>المتوسط المرجح<div class="thsub">بعد إضافة الرصيد السابق</div></th>
+              <th class="col-change">تغيّر الوحدة</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+          <tfoot id="results-foot"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div id="results-cards" class="only-mobile"></div>
+    <div class="card" style="margin-top:10px">
+      <div class="recon" id="recon"></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="sec">
+    <details id="breakdown-details">
+      <summary>تفصيل توزيع كل تكلفة على الأصناف</summary>
+      <div class="body" id="breakdown"></div>
+    </details>
+  </section>
+
+  <!-- 6 -->
+  <section class="sec" id="compare">
+    <div class="sec-head"><span class="num">5</span><h2>المقارنة مع أودو</h2><span class="hint">اكتب تكلفة الوحدة التي يظهرها أودو في بطاقة المنتج بعد الترحيل</span></div>
+    <div class="card">
+      <div class="pad" id="cmp-summary" style="padding-bottom:0"></div>
+      <div class="scroll only-desktop" style="margin-top:8px">
+        <table class="tbl">
+          <thead>
+            <tr><th>الصنف</th><th>تكلفة الوحدة (الحاسبة)</th><th>تكلفة الوحدة في أودو</th>
+              <th>الفرق</th><th>الفرق %</th><th>الحكم</th></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+      <div id="compare-cards" class="only-mobile" style="padding:12px 12px 0"></div>
+      <div class="legend">
+        <span><i class="dot ok"></i> مطابق داخل السماحية</span>
+        <span><i class="dot warn"></i> الفرق يفسّره اختيار طريقة توزيع أخرى</span>
+        <span><i class="dot bad"></i> فرق لا تفسّره أي طريقة</span>
+      </div>
+    </div>
+    <div class="diag" id="cmp-verdict-note" style="margin-top:10px;display:none"></div>
+    <div style="margin-top:10px">
+      <details>
+        <summary>لو وزّع أودو كل التكاليف بطريقة واحدة: تكلفة الوحدة تحت كل طريقة</summary>
+        <div class="body">
+          <p class="prose" style="margin-bottom:10px">هذا الجدول يجيب على السؤال مباشرة: هل الفرق بين حسابك ورقم أودو سببه الطريقة فقط؟ لو ظهر رقم أودو في أحد هذه الخانات، فالبيانات سليمة والفرق في طريقة التوزيع. ولو لم يظهر في أي خانة، فالمشكلة في الإدخال.</p>
+          <div id="method-matrix"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="sec">
+    <details>
+      <summary>طريقة الحساب والطرق الخمس</summary>
+      <div class="body">
+        <div class="prose">
+          <p><b>1) التساوي.</b> يُقسم مبلغ التكلفة على عدد أصناف الفاتورة بالتساوي، بغض النظر عن الكمية أو الوزن أو القيمة. في أودو يُوزَّع على عدد سطور الاستلام، فصنف بكمية 1 وصنف بكمية 1000 يأخذان نفس المبلغ.</p>
+          <p><b>2) حسب الكمية.</b> نصيب الصنف = مبلغ التكلفة × (كميته ÷ مجموع الكميات).</p>
+          <p><b>3) حسب القيمة (التكلفة الحالية).</b> نصيب الصنف = مبلغ التكلفة × (قيمة سطره ÷ مجموع قيم الفاتورة). هنا الحاسبة تستخدم قيمة سطر الشراء. أما أودو فيستخدم سعر تكلفة المنتج الحالي في بطاقته، فإن اختلف عن سعر الشراء اختلف التوزيع وظهر فرق لا علاقة له بأي خطأ إدخال. راجع نسختك عندك قبل أن تحكم.</p>
+          <p><b>4) حسب الوزن.</b> نصيب الصنف = مبلغ التكلفة × (وزن الصنف ÷ مجموع الأوزان)، حيث وزن الصنف = الكمية × وزن الوحدة. هذا هو التوزيع بالكيلو.</p>
+          <p><b>5) حسب الحجم.</b> نفس المنطق لكن بالحجم (الكمية × حجم الوحدة).</p>
+          <p><b>تكلفة الوحدة</b> = (قيمة السطر + نصيب السطر من كل التكاليف) ÷ الكمية.</p>
+          <p><b>المتوسط المرجح</b> = (الكمية السابقة × متوسط التكلفة السابق + إجمالي تكلفة الكمية الجديدة) ÷ (الكمية السابقة + الكمية الجديدة). هذا هو الرقم الذي يقارن بمتوسط التكلفة بعد الترحيل في أودو.</p>
+          <p><b>مثال:</b> رصيد سابق 64,000 كيس بمتوسط 17 د.ل (أي 1,088,000 د.ل)، وأُضيفت 36,000 كيس تكلفتها الواقعة 674,855.76 د.ل، فالمتوسط = (1,088,000 + 674,855.76) ÷ 100,000 = 17.6286 د.ل للكيس.</p>
+          <p><b>الوزن والحجم صفر:</b> لو كان وزن الوحدة فارغاً في بطاقة المنتج، فنصيب الصنف من التكلفة الموزّعة بالوزن يساوي صفراً. الحاسبة تنبّهك بذلك بدل أن تخترع رقماً، لأن هذا بالضبط أحد أسباب الفروق الحقيقية بين المنظومتين.</p>
+          <p><b>التقريب:</b> كل الحساب يجري بأرقام غير مقرّبة. المبالغ تُعرض بمنزلتين وتُجمع بلا فروق (يُضاف فرق التقريب إلى أكبر نصيب)، وتكلفة الوحدة تُعرض بأربع منازل. ملف JSON يحمل القيم الكاملة كما حُسبت.</p>
+          <p><b>ما لا تفعله الأداة:</b> لا ترحّل شيئاً إلى أودو ولا تتصل بأي خادم. هي ورقة تحقق ومقارنة، والقرار والترحيل يبقيان عندك.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 8 -->
+  <section class="sec no-print">
+    <div class="sec-head"><span class="num">6</span><h2>حفظ وأرشفة</h2><span class="hint">ما تدخله يبقى في هذا المتصفح تلقائياً</span></div>
+    <div class="card pad">
+      <div class="prose" style="margin-bottom:12px">
+        <p id="storage-note">احفظ نسخة مع كل مطابقة حتى يكون عندك أثر تدقيق: ملف CSV يفتح في Excel، وملف JSON يحمل الأرقام الكاملة والمدخلات كما هي.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn solid sm" data-action="csv">تصدير CSV</button>
+        <button class="btn light sm" data-action="json">تصدير JSON</button>
+        <button class="btn light sm" data-action="copy">نسخ الجدول</button>
+        <button class="btn light sm" data-action="print">طباعة / PDF</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot-note">
+    حاسبة التكلفة الواقعة · تعمل بلا إنترنت · تحقّق من النتيجة قبل الترحيل في أودو
+  </footer>
+</main>
+
+<div class="sticky no-print">
+  <div class="inner">
+    <div class="cell">إجمالي التكلفة الواقعة<b id="st-total">0.00</b></div>
+    <div class="cell">التكاليف الإضافية<b id="st-costs">0.00</b></div>
+    <div class="cell">الحالة<span style="display:block;margin-top:4px"><span id="st-status" class="pill mute">جاهز</span></span></div>
+    <div class="spacer"></div>
+    <button class="jump" data-action="jump">النتائج ↓</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="msg"></div></div>
+
+<script>/* =========================================================================
+   محرّك حساب التكلفة الواقعة - دوال خالصة بلا DOM
+   كل الحسابات تجري بدقة كاملة (أرقام عشرية عائمة)، والتقريب للعرض فقط.
+   ========================================================================= */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.LandedCost = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var METHODS = [
+    { id: 'equal', ar: 'بالتساوي', short: 'التساوي', need: null,
+      hint: 'تُقسم التكلفة بالتساوي على عدد الأصناف، بغض النظر عن الكميات والأوزان والقيم.' },
+    { id: 'by_quantity', ar: 'حسب الكمية', short: 'الكمية', need: 'qty',
+      hint: 'بنسبة كمية كل صنف إلى مجموع كميات الأصناف.' },
+    { id: 'by_current_cost', ar: 'حسب القيمة (التكلفة الحالية)', short: 'القيمة', need: 'value',
+      hint: 'بنسبة قيمة كل سطر (الكمية × سعر الوحدة) إلى مجموع قيم الفاتورة. في أودو تُحسب من سعر تكلفة المنتج الحالي، فتأكد أنه مطابق لسعر الشراء.' },
+    { id: 'by_weight', ar: 'حسب الوزن', short: 'الوزن', need: 'weight',
+      hint: 'بنسبة وزن كل صنف (الكمية × وزن الوحدة) إلى مجموع الأوزان.' },
+    { id: 'by_volume', ar: 'حسب الحجم', short: 'الحجم', need: 'volume',
+      hint: 'بنسبة حجم كل صنف (الكمية × حجم الوحدة) إلى مجموع الأحجام.' }
+  ];
+
+  var NEED_LABEL = { qty: 'كمية', value: 'سعر وحدة', weight: 'وزن وحدة', volume: 'حجم وحدة' };
+
+  function methodById(id) {
+    for (var i = 0; i < METHODS.length; i++) if (METHODS[i].id === id) return METHODS[i];
+    return METHODS[0];
+  }
+
+  /* ---------- أرقام ---------- */
+  function toNumber(value) {
+    if (value === null || value === undefined) return null;
+    if (typeof value === 'number') return isFinite(value) ? value : null;
+    var s = String(value).trim();
+    if (!s) return null;
+    s = s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+         .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+         .replace(/[\u066B]/g, '.')
+         .replace(/[\u066C\u00A0\u2009\u202F]/g, '')
+         .replace(/\u2212/g, '-')
+         .replace(/\s/g, '');
+    var negParen = /^\((.*)\)$/.exec(s);
+    if (negParen) s = '-' + negParen[1];
+    s = s.replace(/[^0-9.+\-]/g, '');
+    if (!s || s === '-' || s === '+' || s === '.' || s === '-.') return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function num(value, fallback) {
+    var n = toNumber(value);
+    return n === null ? (fallback || 0) : n;
+  }
+
+  function round(value, decimals) {
+    if (!isFinite(value)) return 0;
+    var f = Math.pow(10, decimals);
+    var x = value * f;
+    var eps = Math.abs(x) * 1e-12;
+    var r = x < 0 ? -Math.round(-x + eps) : Math.round(x + eps);
+    return r / f;
+  }
+
+  function sum(arr) {
+    var t = 0;
+    for (var i = 0; i < arr.length; i++) t += arr[i] || 0;
+    return t;
+  }
+
+  /* توزيع مبلغ على قيم أساس، بدقة كاملة (بلا تقريب) */
+  function allocate(amount, items, methodId) {
+    var shares = {}, active = [], bases = [], total = 0;
+    items.forEach(function (it) { shares[it.id] = 0; });
+    items.forEach(function (it) {
+      if (!it.active) return;
+      var b = basisOf(it, methodId);
+      if (!isFinite(b) || b <= 0) b = 0;
+      active.push(it); bases.push(b); total += b;
+    });
+    if (!active.length || !(total > 0)) {
+      return { shares: shares, basisSum: total, parts: active.length, ok: false };
+    }
+    active.forEach(function (it, i) { shares[it.id] = amount * (bases[i] / total); });
+    return { shares: shares, basisSum: total, parts: active.length, ok: true };
+  }
+
+  function basisOf(item, methodId) {
+    switch (methodId) {
+      case 'equal': return 1;
+      case 'by_quantity': return item.qty;
+      case 'by_current_cost': return item.qty * item.price;
+      case 'by_weight': return item.qty * item.weight;
+      case 'by_volume': return item.qty * item.volume;
+    }
+    return 0;
+  }
+
+  /* تقريب مجموعة قيم بحيث يبقى مجموعها مساوياً للهدف المعروض (للعرض فقط) */
+  function splitRounded(values, target, decimals) {
+    var f = Math.pow(10, decimals);
+    var rounded = values.map(function (v) { return round(v, decimals); });
+    if (target === null || target === undefined || !values.length) return rounded;
+    var want = round(target, decimals);
+    var have = round(sum(rounded), decimals);
+    var diff = round(want - have, decimals);
+    if (Math.abs(diff) < 1e-9) return rounded;
+    var nonNeg = values.every(function (v) { return v >= 0; }) && want >= 0;
+    if (nonNeg) {
+      var scaled = values.map(function (v) { return v * f; });
+      var floors = scaled.map(function (x) { return Math.floor(x + 1e-7); });
+      var fracs = scaled.map(function (x, i) { return x - floors[i]; });
+      var rest = Math.round(want * f - floors.reduce(function (a, b) { return a + b; }, 0));
+      var order = floors.map(function (_, i) { return i; }).sort(function (a, b) { return fracs[b] - fracs[a]; });
+      var out = floors.slice();
+      var k;
+      for (k = 0; k < order.length && rest > 0; k++) { out[order[k]] += 1; rest -= 1; }
+      for (k = order.length - 1; k >= 0 && rest < 0; k--) { if (out[order[k]] > 0) { out[order[k]] -= 1; rest += 1; } }
+      return out.map(function (x) { return x / f; });
+    }
+    var big = 0;
+    for (var i = 1; i < rounded.length; i++) if (Math.abs(rounded[i]) > Math.abs(rounded[big])) big = i;
+    rounded[big] = round(rounded[big] + diff, decimals);
+    return rounded;
+  }
+
+  /* ---------- حالات جاهزة ---------- */
+  var counter = 0;
+  function uid(prefix) {
+    counter += 1;
+    return (prefix || 'r') + '-' + Date.now().toString(36) + '-' + counter.toString(36) +
+      Math.floor(Math.random() * 1296).toString(36);
+  }
+
+  function newItem(over) {
+    var it = { id: uid('item'), name: '', qty: '', price: '', weight: '', volume: '',
+               prevQty: '', prevCost: '', systemCost: '' };
+    if (over) for (var k in over) if (Object.prototype.hasOwnProperty.call(over, k)) it[k] = over[k];
+    return it;
+  }
+
+  function newCost(label, method, amount) {
+    return { id: uid('cost'), label: label || '', amount: amount == null ? '' : String(amount),
+             method: method || 'by_weight' };
+  }
+
+  function emptyState() {
+    return {
+      meta: { invoice: '', supplier: '', date: '', currency: 'د.ل', note: '' },
+      items: [newItem()],
+      costs: [newCost('شحن', 'by_weight')],
+      tolerance: '0.01',
+      demo: false
+    };
+  }
+
+  function sampleState() {
+    return {
+      meta: { invoice: 'PINV/2026/0148', supplier: 'شركة النور للاستيراد', date: '2026-12-16',
+              currency: 'د.ل', note: 'مثال توضيحي' },
+      items: [
+        newItem({ name: 'أكياس 50 كجم', qty: '36000', price: '18.50', weight: '0.12', volume: '0.001',
+                  prevQty: '64000', prevCost: '17', systemCost: '18.73' }),
+        newItem({ name: 'أكياس 25 كجم', qty: '12000', price: '12', weight: '0.08', volume: '0.0006',
+                  prevQty: '', prevCost: '', systemCost: '12.16' })
+      ],
+      costs: [
+        newCost('شحن', 'by_weight', 6000),
+        newCost('رسوم جمركية', 'by_current_cost', 4800)
+      ],
+      tolerance: '0.01',
+      demo: true
+    };
+  }
+
+  /* ---------- الحساب الكامل ---------- */
+  function compute(state, options) {
+    var opts = options || {};
+    var moneyDecimals = opts.moneyDecimals == null ? 2 : opts.moneyDecimals;
+    var unitDecimals = opts.unitDecimals == null ? 4 : opts.unitDecimals;
+    var diagnostics = [];
+
+    var items = (state.items || []).map(function (raw, index) {
+      var it = {
+        id: raw.id,
+        index: index,
+        name: (raw.name || '').trim(),
+        qty: num(raw.qty, 0),
+        price: num(raw.price, 0),
+        weight: num(raw.weight, 0),
+        volume: num(raw.volume, 0),
+        prevQty: num(raw.prevQty, 0),
+        prevCost: num(raw.prevCost, 0),
+        prevCostGiven: toNumber(raw.prevCost) !== null,
+        systemCost: toNumber(raw.systemCost),
+        hasQty: toNumber(raw.qty) !== null,
+        hasPrice: toNumber(raw.price) !== null
+      };
+      it.label = it.name || ('صنف ' + (index + 1));
+      it.lineValue = it.qty * it.price;
+      it.totalWeight = it.qty * it.weight;
+      it.totalVolume = it.qty * it.volume;
+      it.active = it.qty > 0;
+      it.allocated = 0;
+      it.allocations = {};
+      it.displayAllocations = {};
+      return it;
+    });
+
+    var costs = (state.costs || []).map(function (raw, index) {
+      var m = methodById(raw.method);
+      var c = {
+        id: raw.id,
+        index: index,
+        label: (raw.label || '').trim() || ('تكلفة ' + (index + 1)),
+        amount: num(raw.amount, 0),
+        method: m.id,
+        methodAr: m.ar,
+        methodShort: m.short,
+        hint: m.hint
+      };
+      var res = allocate(c.amount, items, c.method);
+      c.shares = res.shares;
+      c.basisSum = res.basisSum;
+      c.ok = res.ok;
+      c.allocated = sum(items.map(function (it) { return res.shares[it.id] || 0; }));
+      c.unallocated = c.amount - c.allocated;
+      var disp = splitRounded(items.map(function (it) { return res.shares[it.id] || 0; }), c.amount, moneyDecimals);
+      c.displayShares = {};
+      items.forEach(function (it, i) { c.displayShares[it.id] = disp[i]; });
+      items.forEach(function (it) {
+        it.allocations[c.id] = res.shares[it.id] || 0;
+        it.displayAllocations[c.id] = disp[items.indexOf(it)];
+        it.allocated += res.shares[it.id] || 0;
+      });
+      return c;
+    });
+
+    items.forEach(function (it) {
+      it.displayAllocated = sum(costs.map(function (c) { return c.displayShares[it.id] || 0; }));
+      it.displayLanded = round(it.lineValue, moneyDecimals) + round(it.displayAllocated, moneyDecimals);
+      it.landedTotal = it.lineValue + it.allocated;
+      it.unitCost = it.qty > 0 ? it.landedTotal / it.qty : 0;
+      it.qtyAfter = it.qty + it.prevQty;
+      it.newAvg = it.qtyAfter > 0 ? (it.prevQty * it.prevCost + it.landedTotal) / it.qtyAfter : 0;
+      it.unitChange = it.prevQty > 0 ? it.unitCost - it.prevCost : null;
+      it.unitChangePct = (it.unitChange !== null && it.prevCost !== 0)
+        ? (it.unitChange / Math.abs(it.prevCost)) * 100 : null;
+      it.costSharePct = it.lineValue !== 0 ? (it.allocated / Math.abs(it.lineValue)) * 100 : null;
+    });
+
+    var lineValueTotal = sum(items.map(function (it) { return it.lineValue; }));
+    var costTotal = sum(costs.map(function (c) { return c.amount; }));
+    var allocatedTotal = sum(items.map(function (it) { return it.allocated; }));
+    var landedTotal = sum(items.map(function (it) { return it.landedTotal; }));
+    var unallocated = costTotal - allocatedTotal;
+    var balanced = Math.abs(unallocated) < 1e-7 && costs.every(function (c) { return c.ok || c.amount === 0; });
+
+    /* مصفوفة: تكلفة الوحدة لو وُزّعت كل التكاليف بطريقة واحدة */
+    var matrix = {};
+    METHODS.forEach(function (m) {
+      var perItem = {};
+      items.forEach(function (it) { perItem[it.id] = 0; });
+      costs.forEach(function (c) {
+        var res = allocate(c.amount, items, m.id);
+        items.forEach(function (it) { perItem[it.id] += res.shares[it.id] || 0; });
+      });
+      var units = {};
+      items.forEach(function (it) {
+        units[it.id] = it.qty > 0 ? (it.lineValue + perItem[it.id]) / it.qty : 0;
+      });
+      matrix[m.id] = units;
+    });
+
+    /* المقارنة مع أودو */
+    var tol = toNumber(state.tolerance);
+    if (tol === null) tol = 0.01;
+    tol = Math.abs(tol);
+    var compared = 0, matched = 0, explained = 0, unexplained = 0;
+    items.forEach(function (it) {
+      if (it.systemCost === null) { it.comparison = null; return; }
+      compared += 1;
+      var diff = it.systemCost - it.unitCost;
+      var cmp = {
+        systemCost: it.systemCost,
+        diff: diff,
+        pct: it.unitCost !== 0 ? (diff / Math.abs(it.unitCost)) * 100 : null,
+        status: 'mismatch',
+        methods: []
+      };
+      if (Math.abs(diff) <= tol + 1e-12) {
+        cmp.status = 'match'; matched += 1;
+      } else {
+        METHODS.forEach(function (m) {
+          var u = matrix[m.id][it.id];
+          if (Math.abs(it.systemCost - u) <= tol + 1e-12) cmp.methods.push(m);
+        });
+        if (cmp.methods.length) { cmp.status = 'explained'; explained += 1; }
+        else { unexplained += 1; }
+      }
+      it.comparison = cmp;
+    });
+
+    /* ---------- التنبيهات ---------- */
+    var live = items.filter(function (it) { return it.active; });
+
+    if (!items.length) {
+      diagnostics.push({ level: 'error', text: 'لا توجد أصناف. أضف صنفاً واحداً على الأقل لتبدأ الحساب.' });
+    } else if (!live.length) {
+      diagnostics.push({ level: 'error', text: 'كل الكميات صفر، فلا يمكن توزيع أي تكلفة على الأصناف.' });
+    }
+
+    items.forEach(function (it) {
+      if (!it.active && items.length > 1) {
+        diagnostics.push({ level: 'warn', text: 'الصنف «' + it.label + '» كميته صفر أو سالبة، ولن يستلم أي جزء من التكاليف؛ صحّح الكمية إن كان سهواً.' });
+      }
+      if (it.active && it.price === 0 && it.hasQty) {
+        diagnostics.push({ level: 'warn', text: 'سعر وحدة «' + it.label + '» صفر، فقيمة السطر صفر؛ إن كان سهواً صحّحه قبل الاعتماد على النتيجة.' });
+      }
+      if (it.active && it.prevQty > 0 && !it.prevCostGiven) {
+        diagnostics.push({ level: 'warn', text: 'أدخل متوسط التكلفة السابق للصنف «' + it.label + '»، وإلا سيُحسب المتوسط الجديد على أنه صفر وينخفض بغير حق.' });
+      }
+    });
+
+    if (!costs.length) {
+      diagnostics.push({ level: 'note', text: 'لا توجد تكاليف إضافية؛ تكلفة الوحدة تساوي سعر الشراء، والمتوسط الجديد هو متوسط مرجح بسعر الفاتورة.' });
+    }
+
+    costs.forEach(function (c) {
+      var m = methodById(c.method);
+      if (c.amount === 0) return;
+      if (!c.ok) {
+        var why;
+        if (m.id === 'by_weight') why = 'لا يوجد وزن مُدخل لأي صنف (وزن الوحدة × الكمية = صفر)';
+        else if (m.id === 'by_volume') why = 'لا يوجد حجم مُدخل لأي صنف (حجم الوحدة × الكمية = صفر)';
+        else if (m.id === 'by_quantity') why = 'لا توجد كمية أكبر من صفر';
+        else if (m.id === 'by_current_cost') why = 'لا توجد قيمة سطر أكبر من صفر (سعر الوحدة صفر)';
+        else why = 'لا يوجد صنف صالح للتوزيع';
+        diagnostics.push({ level: 'error', text: 'التكلفة «' + c.label + '» لم تُوزَّع: ' + why + '. أدخل البيانات الناقصة أو اختر طريقة أخرى؛ المبلغ ما زال غير موزَّع في مطابقة الإجماليات.' });
+        return;
+      }
+      if (m.need) {
+        items.forEach(function (it) {
+          if (!it.active) return;
+          var b = basisOf(it, m.id);
+          if (b <= 0) {
+            diagnostics.push({ level: 'warn', text: 'الصنف «' + it.label + '» بلا ' + NEED_LABEL[m.need] + '، فلن يأخذ شيئاً من «' + c.label + '» الموزّعة ' + (m.id === 'by_weight' ? 'بالوزن' : m.id === 'by_volume' ? 'بالحجم' : m.id === 'by_quantity' ? 'بالكمية' : 'بالقيمة') + '.' });
+          }
+        });
+      }
+      if (c.amount < 0) {
+        diagnostics.push({ level: 'note', text: 'مبلغ «' + c.label + '» سالب، وسيخفض تكلفة الأصناف بدل أن يرفعها.' });
+      }
+    });
+
+    if (costs.length && !balanced && live.length) {
+      diagnostics.push({ level: 'error', text: 'مطابقة الإجماليات غير مكتملة: بقي ' + round(unallocated, moneyDecimals) + ' من التكاليف المدخلة غير موزَّع على الأصناف.' });
+    }
+
+    if (unexplained > 0) {
+      items.forEach(function (it) {
+        if (!it.comparison || it.comparison.status !== 'mismatch') return;
+        diagnostics.push({ level: 'warn', text: 'الصنف «' + it.label + '»: الفرق ' + round(it.comparison.diff, unitDecimals) + ' عن أودو لا تفسّره أي من الطرق الخمس. راجع الكمية المستلمة، سعر الوحدة، وزن الوحدة، ومبلغ التكلفة في أودو.' });
+      });
+    }
+
+    return {
+      moneyDecimals: moneyDecimals,
+      unitDecimals: unitDecimals,
+      items: items,
+      costs: costs,
+      totals: {
+        lineValue: lineValueTotal,
+        costTotal: costTotal,
+        allocated: allocatedTotal,
+        landed: landedTotal,
+        unallocated: unallocated,
+        balanced: balanced,
+        qty: sum(items.map(function (it) { return it.qty; })),
+        qtyAfter: sum(items.map(function (it) { return it.qtyAfter; }))
+      },
+      matrix: matrix,
+      comparison: { compared: compared, matched: matched, explained: explained, unexplained: unexplained, tolerance: tol },
+      diagnostics: diagnostics
+    };
+  }
+
+  return {
+    METHODS: METHODS,
+    methodById: methodById,
+    toNumber: toNumber,
+    num: num,
+    round: round,
+    sum: sum,
+    allocate: allocate,
+    splitRounded: splitRounded,
+    compute: compute,
+    emptyState: emptyState,
+    sampleState: sampleState,
+    newItem: newItem,
+    newCost: newCost,
+    uid: uid
+  };
+});
+</script>
+<script>/* =========================================================================
+   واجهة حاسبة التكلفة الواقعة
+   ========================================================================= */
+(function () {
+  'use strict';
+  var LC = window.LandedCost;
+  var KEY = 'landed-cost-calculator-v1';
+  var state = null;
+  var result = null;
+  var saveTimer = null;
+
+  /* ---------------- أدوات ---------------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(n, d) {
+    if (typeof n !== 'number' || !isFinite(n)) n = 0;
+    n = LC.round(n, d);
+    var neg = n < 0;
+    var s = Math.abs(n).toFixed(d);
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + p.join('.');
+  }
+  function money(n) { return fmt(n, 2); }
+  function unitFmt(n) { return fmt(n, 4); }
+  function pctFmt(n) { return n === null || n === undefined || !isFinite(n) ? '—' : fmt(n, 2) + '%'; }
+  function looksNumeric(raw) {
+    if (raw === null || raw === undefined || String(raw).trim() === '') return true;
+    var s = String(raw)
+      .replace(/[\u0660-\u0669]/g, '0').replace(/[\u06F0-\u06F9]/g, '0')
+      .replace(/د\.ل|ل\.د|LYD|USD|EUR|\$|€|\u00A0/g, '');
+    return !/[^\d.,\s\-+()\u066B\u066C]/.test(s);
+  }
+
+  function markValidity() {
+    $$('#items input.num, #costs input.num, #compare input.num, #meta input.num').forEach(function (el) {
+      if (looksNumeric(el.value)) el.classList.remove('bad');
+      else el.classList.add('bad');
+    });
+  }
+
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1), day = String(d.getDate());
+    if (m.length < 2) m = '0' + m;
+    if (day.length < 2) day = '0' + day;
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function stamp() {
+    var d = new Date();
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  /* يمنع الأرقام من الانقلاب داخل النص العربي (اتجاه ثنائي) */
+  function fixBidiNumbers(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var t = node.nodeValue;
+      if (!t || !/[\u0621-\u064A]/.test(t) || !/\d/.test(t)) continue;
+      if (t.indexOf('\u200F') >= 0) continue;
+      var out = t.replace(/(\d+(?:[.,]\d+)*)/g, '$1\u200F');
+      if (out !== t) node.nodeValue = out;
+    }
+  }
+
+  function toast(msg) {
+    var t = $('#toast');
+    if (!t) return;
+    $('.msg', t).textContent = msg;
+    t.className = 'toast show';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.className = 'toast'; }, 2200);
+  }
+
+  /* ---------------- الحالة ---------------- */
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !Array.isArray(s.items) || !Array.isArray(s.costs)) return null;
+      s.items.forEach(function (it) { if (!it.id) it.id = LC.uid('item'); });
+      s.costs.forEach(function (c) { if (!c.id) c.id = LC.uid('cost'); if (!c.method) c.method = 'by_weight'; });
+      if (!s.meta) s.meta = { invoice: '', supplier: '', date: '', currency: 'د.ل', note: '' };
+      if (s.tolerance === undefined || s.tolerance === null) s.tolerance = '0.01';
+      return s;
+    } catch (e) { return null; }
+  }
+  function storageAvailable() {
+    try {
+      window.localStorage.setItem('__lc_test', '1');
+      window.localStorage.removeItem('__lc_test');
+      return true;
+    } catch (e) { return false; }
+  }
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 250);
+  }
+  function saveNow() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* التخزين غير متاح */ }
+  }
+
+  /* ---------------- بناء المدخلات ---------------- */
+  function fieldHTML(label, key, value, ph, extra) {
+    return '<label class="field"><span class="lbl">' + label + '</span>' +
+      '<input class="num" inputmode="decimal" autocomplete="off" spellcheck="false" data-field="' + key +
+      '" value="' + esc(value) + '" placeholder="' + (ph || '') + '"' + (extra || '') + '></label>';
+  }
+
+  function itemHTML(it, i) {
+    return '<div class="card" data-item="' + esc(it.id) + '">' +
+      '<div class="card-head">' +
+        '<span class="badge">' + (i + 1) + '</span>' +
+        '<input data-field="name" autocomplete="off" placeholder="اسم الصنف أو رمزه" aria-label="اسم الصنف" value="' + esc(it.name) + '">' +
+        '<button class="del" data-action="del-item" title="حذف الصنف" aria-label="حذف الصنف">×</button>' +
+      '</div>' +
+      '<div class="pad"><div class="grid">' +
+        fieldHTML('الكمية', 'qty', it.qty, '0') +
+        fieldHTML('سعر الوحدة', 'price', it.price, '0.00') +
+        fieldHTML('وزن الوحدة (كجم)', 'weight', it.weight, '0') +
+        fieldHTML('حجم الوحدة (م³)', 'volume', it.volume, '0') +
+        fieldHTML('الكمية السابقة', 'prevQty', it.prevQty, '0') +
+        fieldHTML('متوسط التكلفة السابق', 'prevCost', it.prevCost, '0.00') +
+      '</div></div>' +
+      '<div class="foot">' +
+        '<span>قيمة السطر: <b data-cell="lineValue">0.00</b></span>' +
+        '<span>إجمالي الوزن: <b data-cell="lineWeight">0.00</b></span>' +
+        '<span>إجمالي الحجم: <b data-cell="lineVolume">0.00</b></span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function costHTML(c, i) {
+    var opts = LC.METHODS.map(function (m) {
+      return '<option value="' + m.id + '"' + (m.id === c.method ? ' selected' : '') + '>' + esc(m.ar) + '</option>';
+    }).join('');
+    return '<div class="card" data-cost="' + esc(c.id) + '">' +
+      '<div class="card-head">' +
+        '<span class="badge cost">' + (i + 1) + '</span>' +
+        '<input data-field="label" autocomplete="off" placeholder="بيان التكلفة (شحن، جمارك، تأمين...)" aria-label="بيان التكلفة" value="' + esc(c.label) + '">' +
+        '<button class="del" data-action="del-cost" title="حذف التكلفة" aria-label="حذف التكلفة">×</button>' +
+      '</div>' +
+      '<div class="pad"><div class="grid two">' +
+        fieldHTML('المبلغ', 'amount', c.amount, '0.00') +
+        '<label class="field"><span class="lbl">طريقة التوزيع</span><select data-field="method">' + opts + '</select></label>' +
+      '</div></div>' +
+      '<p class="method-hint" data-cell="hint"></p>' +
+    '</div>';
+  }
+
+  function compareRowHTML(it) {
+    return '<tr data-item="' + esc(it.id) + '">' +
+      '<td class="name">' + esc(it.name || 'صنف') + '</td>' +
+      '<td class="n" data-cell="cmp-unit">—</td>' +
+      '<td><input class="num" inputmode="decimal" autocomplete="off" data-field="systemCost" aria-label="تكلفة الوحدة في أودو" placeholder="—" value="' + esc(it.systemCost) + '"></td>' +
+      '<td class="n" data-cell="cmp-diff">—</td>' +
+      '<td class="n" data-cell="cmp-pct">—</td>' +
+      '<td data-cell="cmp-verdict">—</td>' +
+    '</tr>';
+  }
+
+  function compareCardHTML(it) {
+    return '<div class="icard" data-item="' + esc(it.id) + '">' +
+      '<div class="icard-head"><b>' + esc(it.name || 'صنف') + '</b><span data-cell="cmp-verdict"><span class="pill mute">لم تُدخل</span></span></div>' +
+      '<div class="icard-grid">' +
+        '<div><span>تكلفة الوحدة (الحاسبة)</span><b data-cell="cmp-unit">—</b></div>' +
+        '<div><span>تكلفة الوحدة في أودو</span>' +
+          '<input class="num" inputmode="decimal" autocomplete="off" data-field="systemCost" aria-label="تكلفة الوحدة في أودو" placeholder="—" value="' + esc(it.systemCost) + '"></div>' +
+        '<div><span>الفرق</span><b data-cell="cmp-diff">—</b></div>' +
+        '<div><span>الفرق %</span><b data-cell="cmp-pct">—</b></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderInputs() {
+    var m = state.meta;
+    var map = { 'f-invoice': m.invoice, 'f-supplier': m.supplier, 'f-date': m.date, 'f-currency': m.currency };
+    Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) el.value = map[id] || ''; });
+    var tol = document.getElementById('f-tolerance'); if (tol) tol.value = state.tolerance;
+    var note = document.getElementById('f-note'); if (note) note.value = m.note || '';
+
+    $('#items').innerHTML = state.items.map(itemHTML).join('');
+    $('#costs').innerHTML = state.costs.map(costHTML).join('');
+    $('#compare-body').innerHTML = state.items.map(compareRowHTML).join('');
+    $('#compare-cards').innerHTML = state.items.map(compareCardHTML).join('');
+    $('#demo-banner').style.display = state.demo ? '' : 'none';
+  }
+
+  /* ---------------- العرض ---------------- */
+  function setCell(root, cell, text, cls) {
+    var el = $('[data-cell="' + cell + '"]', root);
+    if (!el) return;
+    el.innerHTML = text;
+    if (cls !== undefined) el.className = cls;
+  }
+
+  function render() {
+    result = LC.compute(state);
+    updateItemCards();
+    updateCostCards();
+    renderResults();
+    renderBreakdown();
+    renderComparison();
+    renderDiagnostics();
+    syncCompareInputs();
+    markValidity();
+    renderPrintMeta();
+    fixBidiNumbers($('#diagnostics'));
+    fixBidiNumbers($('#cmp-verdict-note'));
+    fixBidiNumbers($('#print-meta'));
+    renderSticky();
+  }
+
+  function updateItemCards() {
+    result.items.forEach(function (it) {
+      var card = $('#items [data-item="' + it.id + '"]');
+      if (!card) return;
+      setCell(card, 'lineValue', money(it.lineValue));
+      setCell(card, 'lineWeight', fmt(it.totalWeight, 3));
+      setCell(card, 'lineVolume', fmt(it.totalVolume, 3));
+    });
+  }
+
+  function updateCostCards() {
+    result.costs.forEach(function (c) {
+      var card = $('#costs [data-cost="' + c.id + '"]');
+      if (!card) return;
+      var el = $('[data-cell="hint"]', card);
+      if (!el) return;
+      var status;
+      if (c.amount === 0) status = '<span class="pill mute">لا مبلغ</span>';
+      else if (!c.ok) status = '<span class="pill bad">لم تُوزَّع: البيانات ناقصة</span>';
+      else status = '<span class="pill ok">وُزّعت ' + money(c.allocated) + ' من ' + money(c.amount) + '</span>';
+      el.innerHTML = esc(c.hint) + ' ' + status;
+    });
+  }
+
+  function renderResults() {
+    var r = result;
+    if (!r.items.length) {
+      $('#results-body').innerHTML = '<tr><td colspan="11" class="empty">لا توجد أصناف بعد.</td></tr>';
+      $('#results-foot').innerHTML = '';
+      $('#results-cards').innerHTML = '<div class="empty">لا توجد أصناف بعد.</div>';
+      return;
+    }
+    $('#results-body').innerHTML = r.items.map(function (it) {
+      var changeCell = '—';
+      if (it.unitChange !== null) {
+        var cls = it.unitChange > 0.0000001 ? 'up' : (it.unitChange < -0.0000001 ? 'down' : 'mute');
+        changeCell = '<span class="pill ' + cls + '">' + (it.unitChange > 0 ? '+' : '') + fmt(it.unitChange, 4) +
+          (it.unitChangePct === null ? '' : ' · ' + (it.unitChangePct > 0 ? '+' : '') + fmt(it.unitChangePct, 1) + '%') + '</span>';
+      }
+      return '<tr' + (it.active ? '' : ' style="opacity:.5"') + '>' +
+        '<td class="name" title="' + esc(it.label) + '">' + esc(it.label) + '</td>' +
+        '<td class="n">' + fmt(it.qty, 2) + '</td>' +
+        '<td class="n">' + money(it.lineValue) + '</td>' +
+        '<td class="n">' + money(it.displayAllocated) + '</td>' +
+        '<td class="n">' + money(it.displayLanded) + '</td>' +
+        '<td class="n strong">' + unitFmt(it.unitCost) + '</td>' +
+        '<td class="n">' + fmt(it.prevQty, 2) + '</td>' +
+        '<td class="n">' + (it.prevQty > 0 ? money(it.prevCost) : '—') + '</td>' +
+        '<td class="n">' + fmt(it.qtyAfter, 2) + '</td>' +
+        '<td class="n strong">' + unitFmt(it.newAvg) + '</td>' +
+        '<td class="n col-change">' + changeCell + '</td>' +
+      '</tr>';
+    }).join('');
+
+    $('#results-foot').innerHTML = '<tr>' +
+      '<td>الإجمالي</td>' +
+      '<td class="n">' + fmt(r.totals.qty, 2) + '</td>' +
+      '<td class="n">' + money(r.totals.lineValue) + '</td>' +
+      '<td class="n">' + money(r.totals.allocated) + '</td>' +
+      '<td class="n">' + money(r.totals.landed) + '</td>' +
+      '<td colspan="6"></td>' +
+    '</tr>';
+
+    $('#results-cards').innerHTML = r.items.map(function (it) {
+      var change = it.unitChange === null ? '—'
+        : (it.unitChange > 0 ? '+' : '') + fmt(it.unitChange, 4) +
+          (it.unitChangePct === null ? '' : ' · ' + (it.unitChangePct > 0 ? '+' : '') + fmt(it.unitChangePct, 1) + '%');
+      return '<div class="icard">' +
+        '<div class="icard-head"><b>' + esc(it.label) + '</b>' +
+          '<span class="pill mute">' + fmt(it.qty, 2) + ' وحدة</span></div>' +
+        '<div class="icard-summary">' +
+          '<div><span>تكلفة الوحدة لهذه الفاتورة</span><b>' + unitFmt(it.unitCost) + '</b></div>' +
+          '<div><span>المتوسط المرجح بعد الإضافة</span><b>' + unitFmt(it.newAvg) + '</b></div>' +
+        '</div>' +
+        '<div class="icard-grid">' +
+          '<div><span>قيمة السطر</span><b>' + money(it.lineValue) + '</b></div>' +
+          '<div><span>التكاليف الموزعة</span><b>' + money(it.displayAllocated) + '</b></div>' +
+          '<div><span>إجمالي تكلفة الصنف</span><b>' + money(it.displayLanded) + '</b></div>' +
+          '<div><span>الكمية السابقة</span><b>' + fmt(it.prevQty, 2) + '</b></div>' +
+          '<div><span>متوسط التكلفة السابق</span><b>' + (it.prevQty > 0 ? money(it.prevCost) : '—') + '</b></div>' +
+          '<div><span>الكمية بعد الإضافة</span><b>' + fmt(it.qtyAfter, 2) + '</b></div>' +
+        '</div>' +
+        '<div class="icard-foot">تغيّر تكلفة الوحدة عن المتوسط السابق: <b>' + change + '</b></div>' +
+      '</div>';
+    }).join('');
+
+    var cur = esc(state.meta.currency || '');
+    var bal = r.totals.balanced;
+    $('#recon').innerHTML =
+      '<div class="box"><div class="k">قيمة الفاتورة</div><div class="v">' + money(r.totals.lineValue) + '</div></div>' +
+      '<div class="box"><div class="k">التكاليف المدخلة</div><div class="v">' + money(r.totals.costTotal) + '</div></div>' +
+      '<div class="box"><div class="k">ما وُزّع على الأصناف</div><div class="v">' + money(r.totals.allocated) + '</div></div>' +
+      '<div class="box ' + (bal ? 'ok' : 'bad') + '"><div class="k">' + (bal ? 'مطابقة ✓' : 'غير موزَّع') +
+        '</div><div class="v">' + money(r.totals.unallocated) + '</div></div>' +
+      '<div class="box"><div class="k">إجمالي التكلفة الواقعة</div><div class="v">' + money(r.totals.landed) + '</div></div>' +
+      (cur ? '<div class="box"><div class="k">العملة</div><div class="v" style="direction:rtl;text-align:right;font-size:15px">' + cur + '</div></div>' : '');
+  }
+
+  function renderBreakdown() {
+    var r = result;
+    var host = $('#breakdown');
+    if (!r.costs.length || !r.items.length) {
+      host.innerHTML = '<div class="empty">لا يوجد ما يُعرض بعد.</div>';
+      return;
+    }
+    var head = '<tr><th>الصنف</th>' + r.costs.map(function (c) {
+      return '<th>' + esc(c.label) + '<div style="font-weight:400;font-size:11px;color:var(--muted)">' + esc(c.methodAr) + '</div></th>';
+    }).join('') + '<th>إجمالي الموزَّع</th></tr>';
+    var body = r.items.map(function (it) {
+      return '<tr><td class="name">' + esc(it.label) + '</td>' +
+        r.costs.map(function (c) {
+          var v = c.displayShares[it.id] || 0;
+          return '<td class="n">' + (v === 0 ? '—' : money(v)) + '</td>';
+        }).join('') +
+        '<td class="n strong">' + money(it.displayAllocated) + '</td></tr>';
+    }).join('');
+    var foot = '<tr><td>الإجمالي</td>' + r.costs.map(function (c) {
+      return '<td class="n">' + money(c.amount) + '</td>';
+    }).join('') + '<td class="n">' + money(r.totals.allocated) + '</td></tr>';
+    host.innerHTML = '<div class="scroll"><table class="tbl"><thead>' + head + '</thead><tbody>' + body +
+      '</tbody><tfoot>' + foot + '</tfoot></table></div>';
+  }
+
+  function renderComparison() {
+    var r = result;
+    var cur = state.meta.currency || '';
+    r.items.forEach(function (it) {
+      var hosts = $$('#compare [data-item="' + it.id + '"]');
+      if (!hosts.length) return;
+      var c = it.comparison;
+      var pill;
+      if (!c) pill = '<span class="pill mute">لم تُدخل</span>';
+      else if (c.status === 'match') pill = '<span class="pill ok">مطابق ✓</span>';
+      else if (c.status === 'explained') pill = '<span class="pill warn">يفسّره: ' + c.methods.map(function (m) { return m.short; }).join(' / ') + '</span>';
+      else pill = '<span class="pill bad">فرق غير مفسَّر</span>';
+      hosts.forEach(function (row) {
+        setCell(row, 'cmp-unit', unitFmt(it.unitCost));
+        if (!c) {
+          setCell(row, 'cmp-diff', '—');
+          setCell(row, 'cmp-pct', '—');
+        } else {
+          setCell(row, 'cmp-diff', (c.diff > 0 ? '+' : '') + fmt(c.diff, 4));
+          setCell(row, 'cmp-pct', pctFmt(c.pct));
+        }
+        setCell(row, 'cmp-verdict', pill);
+      });
+    });
+
+    var s = r.comparison;
+    var bits = [];
+    if (s.compared === 0) bits.push('<span class="pill mute">أدخل تكلفة الوحدة من أودو للمقارنة</span>');
+    else {
+      bits.push('<span class="pill ok">مطابق: ' + s.matched + '</span>');
+      bits.push('<span class="pill warn">يفسّره التوزيع: ' + s.explained + '</span>');
+      bits.push('<span class="pill ' + (s.unexplained ? 'bad' : 'mute') + '">غير مفسَّر: ' + s.unexplained + '</span>');
+      bits.push('<span class="pill mute">سماحية ' + fmt(s.tolerance, 4) + (cur ? ' ' + esc(cur) : '') + '</span>');
+    }
+    $('#cmp-summary').innerHTML = bits.join(' ');
+
+    var verdictBox = $('#cmp-verdict-note');
+    if (s.unexplained > 0) {
+      var names = r.items.filter(function (it) { return it.comparison && it.comparison.status === 'mismatch'; })
+        .map(function (it) { return '«' + it.label + '»'; }).join('، ');
+      verdictBox.className = 'diag';
+      verdictBox.innerHTML = '<div class="item warn"><span class="ico">!</span><div>' +
+        '<b>الفرق في ' + names + ' لا يفسّره أي من الطرق الخمس.</b> ' +
+        'هذا هو الحال الذي يستحق المراجعة: تحقّق من الكمية المستلمة فعلياً، وسعر الوحدة في سطر الشراء، ووزن الوحدة في بطاقة المنتج، ' +
+        'ومن مبلغ التكلفة نفسه (هل 300 هي 300 فعلاً في أودو؟). خطأ في أحد هذه الأربعة يظهر بالضبط بهذه الصورة.</div></div>';
+      verdictBox.style.display = '';
+    } else if (s.compared > 0) {
+      verdictBox.className = 'diag';
+      verdictBox.innerHTML = '<div class="item note"><span class="ico">✓</span><div>' +
+        'كل الأصناف إما مطابقة أو أن الفرق فيها يفسّره اختيار طريقة توزيع مختلفة. لا حاجة لمراجعة البيانات في هذه الحالة: ' +
+        'الفرق في هذه الحالة ناتج عن طريقة التوزيع المختارة في أودو مقابل الطريقة المحسوبة هنا: إما أن تُوحَّد الطريقة، أو يُعتمد الفرق كأمر معلوم وموثّق.</div></div>';
+      verdictBox.style.display = '';
+    } else {
+      verdictBox.innerHTML = '';
+      verdictBox.style.display = 'none';
+    }
+
+    var mh = '<tr><th>الصنف</th>' + LC.METHODS.map(function (m) { return '<th>' + esc(m.short) + '</th>'; }).join('') + '</tr>';
+    var mb = r.items.map(function (it) {
+      return '<tr><td class="name">' + esc(it.label) + '</td>' + LC.METHODS.map(function (m) {
+        var v = r.matrix[m.id][it.id];
+        var hit = it.comparison && Math.abs(it.comparison.systemCost - v) <= r.comparison.tolerance;
+        return '<td class="n' + (hit ? ' hit' : '') + '">' + unitFmt(v) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    $('#method-matrix').innerHTML = '<div class="scroll"><table class="tbl matrix"><thead>' + mh + '</thead><tbody>' + mb + '</tbody></table></div>';
+  }
+
+  function renderDiagnostics() {
+    var r = result;
+    var host = $('#diagnostics');
+    if (!r.diagnostics.length) {
+      host.innerHTML = '<div class="item note"><span class="ico">✓</span><div>لا ملاحظات: البيانات مكتملة وكل التكاليف موزَّعة بالكامل.</div></div>';
+      return;
+    }
+    host.innerHTML = r.diagnostics.map(function (d) {
+      var ico = d.level === 'error' ? '×' : (d.level === 'warn' ? '!' : 'i');
+      return '<div class="item ' + d.level + '"><span class="ico">' + ico + '</span><div>' + esc(d.text) + '</div></div>';
+    }).join('');
+  }
+
+  function syncCompareInputs() {
+    result.items.forEach(function (it) {
+      var raw = null;
+      for (var i = 0; i < state.items.length; i++) if (state.items[i].id === it.id) raw = state.items[i];
+      if (!raw) return;
+      $$('#compare [data-item="' + it.id + '"] input[data-field="systemCost"]').forEach(function (el) {
+        if (document.activeElement === el) return;
+        var v = raw.systemCost === null || raw.systemCost === undefined ? '' : String(raw.systemCost);
+        if (el.value !== v) el.value = v;
+      });
+    });
+  }
+
+  function renderPrintMeta() {
+    var el = document.getElementById('print-meta');
+    if (!el) return;
+    var m = state.meta, r = result;
+    var bits = [];
+    if (m.invoice) bits.push('فاتورة رقم ' + esc(m.invoice));
+    if (m.supplier) bits.push(esc(m.supplier));
+    if (m.date) bits.push('تاريخ ' + esc(m.date));
+    if (m.currency) bits.push('العملة ' + esc(m.currency));
+    el.innerHTML = '<div class="pm-title">حاسبة التكلفة الواقعة — ورقة عمل</div>' +
+      '<div class="pm-line">' + bits.join(' · ') + '</div>' +
+      '<div class="pm-line">قيمة الفاتورة ' + money(r.totals.lineValue) + ' · التكاليف ' + money(r.totals.costTotal) +
+      ' · إجمالي التكلفة الواقعة ' + money(r.totals.landed) + ' · طُبعت في ' + stamp() + '</div>';
+  }
+
+  function renderSticky() {
+    var r = result, cur = state.meta.currency || '';
+    $('#st-total').textContent = money(r.totals.landed) + (cur ? ' ' + cur : '');
+    $('#st-costs').textContent = money(r.totals.costTotal);
+    var badge = $('#st-status');
+    if (!r.totals.balanced) {
+      badge.className = 'pill bad';
+      badge.textContent = 'توزيع ناقص';
+    } else if (r.comparison.unexplained > 0) {
+      badge.className = 'pill warn';
+      badge.textContent = r.comparison.unexplained + ' فرق للمراجعة';
+    } else if (r.comparison.matched > 0 && r.comparison.unexplained === 0) {
+      badge.className = 'pill ok';
+      badge.textContent = 'مطابق';
+    } else {
+      badge.className = 'pill mute';
+      badge.textContent = 'جاهز';
+    }
+  }
+
+  /* ---------------- التصدير ---------------- */
+  function csvCell(v) {
+    var s = (v === null || v === undefined) ? '' : String(v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function csvBlock(rows) {
+    return rows.map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+  }
+  function buildCSV() {
+    var r = LC.compute(state);
+    var m = state.meta, out = [];
+    out.push(['حاسبة التكلفة الواقعة - ورقة عمل']);
+    out.push(['رقم الفاتورة', m.invoice || '']);
+    out.push(['المورد', m.supplier || '']);
+    out.push(['تاريخ الفاتورة', m.date || '']);
+    out.push(['العملة', m.currency || '']);
+    out.push(['ملاحظة', m.note || '']);
+    out.push(['تاريخ التصدير', stamp()]);
+    out.push([]);
+    out.push(['أصناف الفاتورة']);
+    out.push(['الصنف', 'الكمية', 'سعر الوحدة', 'قيمة السطر', 'وزن الوحدة (كجم)', 'إجمالي الوزن',
+              'حجم الوحدة (م³)', 'إجمالي الحجم', 'الكمية السابقة', 'متوسط التكلفة السابق']);
+    r.items.forEach(function (it) {
+      out.push([it.label, LC.round(it.qty, 6), LC.round(it.price, 6), LC.round(it.lineValue, 6),
+                LC.round(it.weight, 6), LC.round(it.totalWeight, 6), LC.round(it.volume, 6),
+                LC.round(it.totalVolume, 6), LC.round(it.prevQty, 6), LC.round(it.prevCost, 6)]);
+    });
+    out.push([]);
+    out.push(['التكاليف الإضافية']);
+    out.push(['البيان', 'المبلغ', 'طريقة التوزيع', 'الموزَّع', 'غير الموزَّع']);
+    r.costs.forEach(function (c) {
+      out.push([c.label, LC.round(c.amount, 6), c.methodAr, LC.round(c.allocated, 6), LC.round(c.unallocated, 6)]);
+    });
+    out.push([]);
+    out.push(['توزيع التكاليف على الأصناف']);
+    out.push(['الصنف'].concat(r.costs.map(function (c) { return c.label + ' (' + c.methodShort + ')'; })).concat(['إجمالي الموزَّع']));
+    r.items.forEach(function (it) {
+      out.push([it.label].concat(r.costs.map(function (c) { return LC.round(it.allocations[c.id] || 0, 6); }))
+        .concat([LC.round(it.allocated, 6)]));
+    });
+    out.push(['الإجمالي'].concat(r.costs.map(function (c) { return LC.round(c.amount, 6); })).concat([LC.round(r.totals.allocated, 6)]));
+    out.push([]);
+    out.push(['النتيجة: تكلفة الوحدة والمتوسط المرجح']);
+    out.push(['الصنف', 'قيمة السطر', 'التكاليف الموزعة', 'إجمالي تكلفة الصنف', 'تكلفة الوحدة الجديدة',
+              'الكمية السابقة', 'متوسط التكلفة السابق', 'الكمية بعد الإضافة', 'المتوسط المرجح الجديد']);
+    r.items.forEach(function (it) {
+      out.push([it.label, LC.round(it.lineValue, 6), LC.round(it.allocated, 6), LC.round(it.landedTotal, 6),
+                LC.round(it.unitCost, 6), LC.round(it.prevQty, 6), LC.round(it.prevCost, 6),
+                LC.round(it.qtyAfter, 6), LC.round(it.newAvg, 6)]);
+    });
+    out.push([]);
+    out.push(['مطابقة الإجماليات']);
+    out.push(['قيمة الفاتورة', LC.round(r.totals.lineValue, 6)]);
+    out.push(['التكاليف المدخلة', LC.round(r.totals.costTotal, 6)]);
+    out.push(['ما وُزّع على الأصناف', LC.round(r.totals.allocated, 6)]);
+    out.push(['غير موزَّع', LC.round(r.totals.unallocated, 6)]);
+    out.push(['الحالة', r.totals.balanced ? 'متطابق' : 'غير متطابق']);
+    out.push(['إجمالي التكلفة الواقعة', LC.round(r.totals.landed, 6)]);
+    out.push([]);
+    out.push(['المقارنة مع أودو']);
+    out.push(['الصنف', 'تكلفة الوحدة (الحاسبة)', 'تكلفة الوحدة في أودو', 'الفرق', 'الفرق %', 'الحكم', 'الطرق المفسِّرة']);
+    r.items.forEach(function (it) {
+      var c = it.comparison;
+      out.push([it.label, LC.round(it.unitCost, 6),
+        c ? LC.round(c.systemCost, 6) : '',
+        c ? LC.round(c.diff, 6) : '',
+        c && c.pct !== null ? LC.round(c.pct, 4) : '',
+        c ? (c.status === 'match' ? 'مطابق' : c.status === 'explained' ? 'يفسّره اختيار طريقة' : 'فرق غير مفسَّر') : 'لم تُدخل',
+        c && c.methods.length ? c.methods.map(function (x) { return x.ar; }).join(' / ') : '']);
+    });
+    out.push([]);
+    out.push(['ملاحظات الأداة']);
+    r.diagnostics.forEach(function (d) {
+      out.push([d.level === 'error' ? 'خطأ' : d.level === 'warn' ? 'تنبيه' : 'ملاحظة', d.text]);
+    });
+    return '\uFEFF' + csvBlock(out) + '\r\n';
+  }
+
+  function buildJSON() {
+    var r = LC.compute(state);
+    return JSON.stringify({
+      tool: 'حاسبة التكلفة الواقعة',
+      version: 1,
+      exported_at: new Date().toISOString(),
+      meta: state.meta,
+      tolerance: r.comparison.tolerance,
+      inputs: { items: state.items, costs: state.costs },
+      results: {
+        items: r.items.map(function (it) {
+          return {
+            name: it.label, qty: it.qty, price: it.price, line_value: it.lineValue,
+            weight_per_unit: it.weight, volume_per_unit: it.volume,
+            allocations: it.allocations, allocated: it.allocated,
+            landed_total: it.landedTotal, unit_cost: it.unitCost,
+            prev_qty: it.prevQty, prev_cost: it.prevCost, qty_after: it.qtyAfter,
+            new_weighted_avg: it.newAvg,
+            odoo_unit_cost: it.systemCost,
+            comparison: it.comparison ? {
+              diff: it.comparison.diff, pct: it.comparison.pct, status: it.comparison.status,
+              matched_methods: it.comparison.methods.map(function (m) { return m.id; })
+            } : null
+          };
+        }),
+        costs: r.costs.map(function (c) {
+          return { label: c.label, amount: c.amount, method: c.method, allocated: c.allocated,
+                   unallocated: c.unallocated };
+        }),
+        totals: r.totals,
+        method_matrix: r.matrix,
+        diagnostics: r.diagnostics
+      }
+    }, null, 2);
+  }
+
+  function download(filename, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        window.navigator.msSaveOrOpenBlob(blob, filename);
+        return true;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 2000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function fileBase() {
+    var inv = (state.meta.invoice || 'invoice').replace(/[^\w\u0621-\u064A\-]+/g, '-').replace(/^-+|-+$/g, '');
+    var d = (state.meta.date || todayISO()).replace(/[^\d]/g, '');
+    return 'landed-cost-' + (inv || 'invoice') + '-' + (d || '');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- الأحداث ---------------- */
+  function findItem(id) {
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+    return null;
+  }
+  function findCost(id) {
+    for (var i = 0; i < state.costs.length; i++) if (state.costs[i].id === id) return state.costs[i];
+    return null;
+  }
+
+  function onField(el) {
+    var f = el.getAttribute('data-field');
+    if (!f) return false;
+    var itemHost = el.closest('#items');
+    if (itemHost) {
+      var card = el.closest('[data-item]');
+      var it = findItem(card.getAttribute('data-item'));
+      if (it) { it[f] = el.value; scheduleSave(); render(); return true; }
+      return false;
+    }
+    var costHost = el.closest('#costs');
+    if (costHost) {
+      var ccard = el.closest('[data-cost]');
+      var c = findCost(ccard.getAttribute('data-cost'));
+      if (c) { c[f] = el.value; scheduleSave(); render(); return true; }
+      return false;
+    }
+    var cmpHost = el.closest('#compare');
+    if (cmpHost) {
+      var crow = el.closest('[data-item]');
+      var cit = findItem(crow.getAttribute('data-item'));
+      if (cit) { cit.systemCost = el.value; scheduleSave(); render(); return true; }
+      return false;
+    }
+    if (el.closest('#meta')) {
+      if (f === 'tolerance') state.tolerance = el.value;
+      else state.meta[f] = el.value;
+      scheduleSave(); render(); return true;
+    }
+    return false;
+  }
+
+  function addItem() {
+    state.items.push(LC.newItem());
+    renderInputs(); render(); saveNow();
+    var cards = $$('#items [data-item]');
+    var last = cards[cards.length - 1];
+    if (last) {
+      var inp = $('input[data-field="name"]', last);
+      if (inp) inp.focus();
+      last.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+  function addCost(label, method) {
+    state.costs.push(LC.newCost(label || '', method || 'by_weight'));
+    renderInputs(); render(); saveNow();
+    var cards = $$('#costs [data-cost]');
+    var last = cards[cards.length - 1];
+    if (last) {
+      var inp = $('input[data-field="amount"]', last);
+      if (inp) inp.focus();
+      last.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+
+  function pasteItems() {
+    var box = document.getElementById('paste-items');
+    if (!box) return;
+    var text = box.value || '';
+    var lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+    if (!lines.length) { toast('لم تلصق شيئاً'); return; }
+    var parsed = [];
+    lines.forEach(function (line, idx) {
+      var parts;
+      if (line.indexOf('\t') >= 0) parts = line.split('\t');
+      else if (line.indexOf(';') >= 0) parts = line.split(';');
+      else if (line.indexOf(',') >= 0) parts = line.split(',');
+      else parts = line.split(/\s{2,}/);
+      parts = parts.map(function (x) { return String(x).trim(); });
+      if (parts.length < 2) return;
+      var qty = LC.toNumber(parts[1]);
+      if (qty === null) return; // سطر عنوان أو غير صالح
+      parsed.push(LC.newItem({
+        name: parts[0] || ('صنف ' + (idx + 1)),
+        qty: parts[1],
+        price: parts[2] === undefined ? '' : parts[2],
+        weight: parts[3] === undefined ? '' : parts[3],
+        volume: parts[4] === undefined ? '' : parts[4],
+        prevQty: parts[5] === undefined ? '' : parts[5],
+        prevCost: parts[6] === undefined ? '' : parts[6]
+      }));
+    });
+    if (!parsed.length) { toast('لم أتعرّف على أي سطر صالح؛ تأكد من الترتيب'); return; }
+    var replace = document.getElementById('paste-replace');
+    if (replace && replace.checked) state.items = parsed;
+    else state.items = state.items.filter(function (it) { return String(it.qty).trim() !== '' || String(it.name).trim() !== ''; }).concat(parsed);
+    box.value = '';
+    if (replace) replace.checked = false;
+    renderInputs(); render(); saveNow();
+    toast('أُضيفت ' + parsed.length + ' صنفاً');
+  }
+
+  function onAction(action, el) {
+    switch (action) {
+      case 'add-item': addItem(); return true;
+      case 'paste-items': pasteItems(); return true;
+      case 'add-cost': addCost(); return true;
+      case 'preset': addCost(el.getAttribute('data-label'), el.getAttribute('data-method')); return true;
+      case 'del-item': {
+        var id = el.closest('[data-item]').getAttribute('data-item');
+        if (state.items.length <= 1) { toast('لا بد من صنف واحد على الأقل'); return true; }
+        state.items = state.items.filter(function (x) { return x.id !== id; });
+        renderInputs(); render(); saveNow(); return true;
+      }
+      case 'del-cost': {
+        var cid = el.closest('[data-cost]').getAttribute('data-cost');
+        state.costs = state.costs.filter(function (x) { return x.id !== cid; });
+        renderInputs(); render(); saveNow(); return true;
+      }
+      case 'new': {
+        if (!confirm('سيُمسح ما على الشاشة وتُبدأ فاتورة فارغة. صدّر CSV أولاً إن أردت الاحتفاظ بالحالية. المتابعة؟')) return true;
+        state = LC.emptyState();
+        state.meta.date = todayISO();
+        renderInputs(); render(); saveNow();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return true;
+      }
+      case 'sample': {
+        if (!confirm('سيُحمَّل المثال التوضيحي بدل البيانات الحالية. المتابعة؟')) return true;
+        state = LC.sampleState();
+        renderInputs(); render(); saveNow(); return true;
+      }
+      case 'csv': {
+        var ok = download(fileBase() + '.csv', buildCSV(), 'text/csv;charset=utf-8');
+        toast(ok ? 'تم تنزيل ملف CSV' : 'لم يبدأ التنزيل، استخدم زر النسخ');
+        return true;
+      }
+      case 'json': {
+        var okj = download(fileBase() + '.json', buildJSON(), 'application/json;charset=utf-8');
+        toast(okj ? 'تم تنزيل ملف JSON' : 'لم يبدأ التنزيل');
+        return true;
+      }
+      case 'copy': {
+        copyText(buildCSV()).then(function (okc) {
+          toast(okc ? 'نُسخ الجدول إلى الحافظة' : 'النسخ غير متاح على هذا المتصفح');
+        });
+        return true;
+      }
+      case 'print': {
+        openForPrint();
+        setTimeout(function () { window.print(); }, 60);
+        return true;
+      }
+      case 'jump': {
+        var t = document.getElementById('results');
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function openForPrint() {
+    $$('details').forEach(function (d) {
+      if (!d.open) { d.setAttribute('data-lc-closed', '1'); d.open = true; }
+    });
+  }
+  function restoreAfterPrint() {
+    $$('details[data-lc-closed]').forEach(function (d) {
+      d.open = false;
+      d.removeAttribute('data-lc-closed');
+    });
+  }
+  window.addEventListener('beforeprint', openForPrint);
+  window.addEventListener('afterprint', restoreAfterPrint);
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-field')) onField(e.target);
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.tagName === 'SELECT' && e.target.getAttribute('data-field')) onField(e.target);
+  });
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    e.preventDefault();
+    onAction(el.getAttribute('data-action'), el);
+  });
+
+  /* ---------------- الإقلاع ---------------- */
+  state = load();
+  if (!state) { state = LC.sampleState(); }
+  if (!state.meta.date) state.meta.date = todayISO();
+  renderInputs();
+  render();
+  $$('.prose').forEach(function (el) { fixBidiNumbers(el); });
+  if (!storageAvailable()) {
+    var sn = document.getElementById('storage-note');
+    if (sn) {
+      sn.innerHTML = '<b>تنبيه:</b> هذا المتصفح لا يسمح بالحفظ التلقائي للملفات المفتوحة من الجهاز، فما تدخله يبقى في الصفحة حتى تغلقها فقط. صدّر CSV أو JSON قبل الإغلاق.';
+      sn.style.color = '#8a5a08';
+    }
+  }
+  fixBidiNumbers($('#recon'));
+
+  window.__lc = {
+    getState: function () { return state; },
+    setState: function (s) { state = s; renderInputs(); render(); saveNow(); },
+    compute: function () { return LC.compute(state); },
+    buildCSV: buildCSV,
+    buildJSON: buildJSON,
+    render: render,
+    LC: LC
+  };
+})();
+</script>
+<script>
+/* تسجيل عامل الخدمة: تشغيل بلا إنترنت بعد أول زيارة */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('service-worker.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

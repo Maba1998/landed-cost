@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "حاسبة التكلفة الواقعة",
+  "short_name": "التكلفة الواقعة",
+  "description": "توزيع الشحن والجمارك والتأمين على أصناف فاتورة الشراء، وحساب تكلفة الوحدة والمتوسط المرجح، ومقارنتها بتكلفة الوحدة في أودو.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f3ef",
+  "theme_color": "#0d5a45",
+  "categories": ["business", "productivity", "finance"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
