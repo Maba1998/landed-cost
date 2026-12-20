@@ -477,6 +477,8 @@ footer.foot-note{color:var(--muted);font-size:12px;text-align:center;padding:26p
         <button class="btn light sm" data-action="json">تصدير JSON</button>
         <button class="btn light sm" data-action="copy">نسخ الجدول</button>
         <button class="btn light sm" data-action="print">طباعة / PDF</button>
+        <span style="flex:1 1 0;min-width:0"></span>
+        <button class="btn light sm danger" data-action="clear-data" title="حذف كل ما أدخلته وتصفير الحاسبة">حذف البيانات</button>
       </div>
     </div>
   </section>
@@ -1671,6 +1673,22 @@ footer.foot-note{color:var(--muted);font-size:12px;text-align:center;padding:26p
         if (!confirm('سيُحمَّل المثال التوضيحي بدل البيانات الحالية. المتابعة؟')) return true;
         state = LC.sampleState();
         renderInputs(); render(); saveNow(); return true;
+      }
+      case 'clear-data': {
+        if (!confirm('سيُحذف كل ما أدخلته من هذا الجهاز: بيانات الفاتورة والأصناف والتكاليف والمقارنة، ولا يمكن التراجع. صدّر CSV أو JSON أولاً إن أردت الاحتفاظ بها. المتابعة؟')) return true;
+        clearTimeout(saveTimer);
+        state = LC.emptyState();
+        try {
+          // نحذف النسخة المحفوظة القديمة، ثم نخزّن الفاتورة الفارغة كي لا يعود المثال التوضيحي عند إعادة فتح التطبيق.
+          window.localStorage.removeItem(KEY);
+          window.localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (e) { /* التخزين غير متاح */ }
+        renderInputs(); render();
+        var dt = document.getElementById('demo-banner');
+        if (dt) dt.style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        toast('حُذفت البيانات وعادت الحاسبة فارغة');
+        return true;
       }
       case 'csv': {
         var ok = download(fileBase() + '.csv', buildCSV(), 'text/csv;charset=utf-8');
